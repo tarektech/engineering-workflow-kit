@@ -19,7 +19,7 @@ Every change should keep these true:
 | What lands in a user's project | `skills/setup-ai-workflow/assets/templates/` |
 | How the agent sets up a project | `skills/setup-ai-workflow/SKILL.md` |
 | How templates are copied | `skills/setup-ai-workflow/scripts/install.sh` |
-| What lands in a Node project for version bumps | `skills/setup-version-bump/assets/templates/` (extracted verbatim from the source guide; projects customize their copy, not this one) |
+| What lands in a Node project for version bumps | `skills/setup-version-bump/assets/templates/` (adapted from the source guide; projects customize their copy, not this one) |
 | How the agent sets up version bumps | `skills/setup-version-bump/SKILL.md` |
 | How the version-bump files are copied | `skills/setup-version-bump/scripts/install.sh` |
 | The entry point and the skill install | `install.sh` |

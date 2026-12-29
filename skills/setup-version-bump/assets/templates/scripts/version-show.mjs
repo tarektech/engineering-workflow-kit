@@ -1,8 +1,9 @@
-import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
   classifySinceBaseRef,
+  git,
   printReleaseTypeNotice,
+  readBaseRef,
 } from "./classify-release.mjs";
 import {
   bumpSemver,
@@ -11,20 +12,13 @@ import {
   SEMVER_LEVELS,
 } from "./semver.mjs";
 
-const BASE_REF = process.env.VERSION_BASE_REF ?? "origin/dev";
+const BASE_REF = readBaseRef("origin/dev");
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const current = pkg.version;
 
-function run(cmd) {
-  return execSync(cmd, {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  }).trim();
-}
-
 function versionOnRef(ref) {
   try {
-    return JSON.parse(run(`git show ${ref}:package.json`)).version;
+    return JSON.parse(git("show", `${ref}:package.json`)).version;
   } catch {
     return null;
   }
@@ -34,7 +28,7 @@ let baseLabel = BASE_REF;
 let baseVersion = versionOnRef(BASE_REF);
 
 try {
-  const merge = run(`git merge-base HEAD ${BASE_REF}`);
+  const merge = git("merge-base", "HEAD", BASE_REF);
   const atMerge = versionOnRef(merge);
   if (atMerge) {
     baseVersion = atMerge;

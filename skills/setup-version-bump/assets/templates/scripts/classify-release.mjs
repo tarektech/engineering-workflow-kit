@@ -1,7 +1,7 @@
 /**
  * Suggest semver level (patch | minor | major) from commits + diff since a git base.
  */
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 /** @typedef {'major' | 'minor' | 'patch'} SemverLevel */
 
@@ -15,11 +15,22 @@ export const RELEASE_TYPE_LABELS = {
 
 const RELEASABLE_PREFIXES = ["src/", "convex/", "public/"];
 
-function run(cmd) {
-  return execSync(cmd, {
+/** Run git without a shell, so arguments are never parsed as commands. */
+export function git(...args) {
+  return execFileSync("git", args, {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
+}
+
+/** Base ref from the environment. Exits on values git could read as an option, URL or refspec. */
+export function readBaseRef(fallback) {
+  const ref = process.env.VERSION_BASE_REF ?? fallback;
+  if (!/^\w[\w.\/@+#~^-]*$/.test(ref) || ref.includes("/-")) {
+    console.error(`Invalid VERSION_BASE_REF: ${JSON.stringify(ref)}`);
+    process.exit(1);
+  }
+  return ref;
 }
 
 /**
@@ -52,26 +63,26 @@ export function gatherReleaseSignals(baseSha) {
   }
 
   const committed = parseNameStatus(
-    run(`git diff --name-status ${baseSha}...HEAD`),
+    git("diff", "--name-status", `${baseSha}...HEAD`),
   );
 
   const worktree = mergeFileLists([
-    ...parseNameStatus(run("git diff --name-status HEAD")),
-    ...parseNameStatus(run("git diff --cached --name-status HEAD")),
-    ...run("git ls-files --others --exclude-standard")
+    ...parseNameStatus(git("diff", "--name-status", "HEAD")),
+    ...parseNameStatus(git("diff", "--cached", "--name-status", "HEAD")),
+    ...git("ls-files", "--others", "--exclude-standard")
       .split("\n")
       .filter(Boolean)
       .map((file) => ({ status: "A", file })),
   ]);
   const allChanged = mergeFileLists([...committed, ...worktree]);
 
-  const commitSubjects = run(`git log --format=%s ${baseSha}..HEAD`)
+  const commitSubjects = git("log", "--format=%s", `${baseSha}..HEAD`)
     .split("\n")
     .filter(Boolean);
 
   let diffSummary = "";
   try {
-    const stat = run(`git diff --shortstat ${baseSha}...HEAD`);
+    const stat = git("diff", "--shortstat", `${baseSha}...HEAD`);
     diffSummary = stat || "no committed diff";
     if (worktree.length > 0) {
       diffSummary += `; +${worktree.length} uncommitted file(s)`;
@@ -255,7 +266,7 @@ export function printReleaseTypeNotice(level, reasons) {
 export function classifySinceBaseRef(baseRef) {
   let baseSha = null;
   try {
-    baseSha = run(`git merge-base HEAD ${baseRef}`);
+    baseSha = git("merge-base", "HEAD", baseRef);
   } catch {
     return null;
   }

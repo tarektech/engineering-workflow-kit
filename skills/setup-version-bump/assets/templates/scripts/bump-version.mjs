@@ -1,11 +1,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import {
   classifySinceBaseRef,
+  readBaseRef,
   RELEASE_TYPE_LABELS,
 } from "./classify-release.mjs";
 import { bumpSemver, printVersionNotice, SEMVER_LEVELS } from "./semver.mjs";
 
-const BASE_REF = process.env.VERSION_BASE_REF ?? "origin/dev";
+const BASE_REF = readBaseRef("origin/dev");
 
 const PKG = "package.json";
 const LOCK = "package-lock.json";
