@@ -11,7 +11,7 @@ Three layers:
 
 | Layer | Role | Bypass |
 |---|---|---|
-| pre-push hook | local feedback only | `SKIP_VERSION_CHECK=1 git push`, `git push --no-verify` |
+| pre-push hook (optional) | local feedback only | `SKIP_VERSION_CHECK=1 git push`, `git push --no-verify` |
 | CI job `version-check` | the gate on PRs | PR label `no-version-bump` |
 | branch protection | real enforcement: requires `version-check` | none |
 
@@ -66,6 +66,8 @@ The scripts ship with the defaults of the project they came from. Change:
 - `node-version` in the workflow, if the project pins another version (scripts need Node 18 or later).
 
 ### 4. Merge package.json
+First ask whether the user wants the local pre-push hook at all: CI is the real gate, the hook only gives earlier feedback.
+
 Show the diff first; apply after approval.
 
 ```json
@@ -77,17 +79,19 @@ Show the diff first; apply after approval.
     "version:check": "node scripts/check-version-bump.mjs",
     "version:prepush": "node scripts/pre-push-version.mjs",
     "prepare": "node scripts/install-git-hooks.mjs"
-  },
-  "simple-git-hooks": {
-    "pre-push": "node scripts/pre-push-version.mjs"
   }
 }
 ```
 
 - Never replace an existing script. On a name clash, ask.
-- Existing `prepare`: chain it, `"<existing> && node scripts/install-git-hooks.mjs"`.
-- Existing hook manager or existing hooks: add neither the `simple-git-hooks` block nor the `prepare` entry, and do not run `npx simple-git-hooks`: it overwrites and deletes hooks it does not manage, and those are not in Git. Add `node scripts/pre-push-version.mjs` to the existing pre-push hook instead (create one with the same mechanism if there is none).
-- Otherwise install the dev dependency with the project's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D` or `bun add -d simple-git-hooks`), then run `npx simple-git-hooks` once.
+- No hook wanted: leave out `prepare`.
+- Existing hook manager or existing hooks: do not add `prepare`, and never replace or delete a hook. If the user wants the check, add `node scripts/pre-push-version.mjs` to the existing pre-push hook (create one with the same mechanism if there is none; with plain hooks, running `node scripts/install-git-hooks.mjs` once does that and leaves the others alone). With `simple-git-hooks`, add it to the `pre-push` entry in its block, and do not run `npx simple-git-hooks`: it overwrites and deletes hooks it does not manage, and those are not in Git. Tell the user this before they run it.
+- Otherwise add `prepare` (existing `prepare`: chain it, `"<existing> && node scripts/install-git-hooks.mjs"`), then run `node scripts/install-git-hooks.mjs` once. It needs no dependency and only adds a missing `pre-push` hook.
+
+Set up earlier with this skill (`scripts/install-git-hooks.mjs` runs `npx simple-git-hooks`, so `npm install` deletes unmanaged hooks)? Show these changes and apply them after approval:
+- Replace `scripts/install-git-hooks.mjs` with the template. It imports `git()` from `classify-release.mjs`; if that file has no `git` export, update the scripts that still call `execSync` too.
+- Remove the `simple-git-hooks` block and dev dependency. If the block holds other hooks or commands, keep both and ask how to install them from now on: the old script did that, the new one does not (`"prepare": "simple-git-hooks"` works, and still deletes unmanaged hooks).
+- Leave the hook already in `.git/hooks/`: it keeps working.
 
 ### 5. Agent rules
 Append the bodies of `$SKILL_DIR/assets/rules/version-bump.mdc` and `$SKILL_DIR/assets/rules/release-change-type.mdc`, without their frontmatter, to `AGENTS.md`. Rewrite them to describe what was actually installed: paths, base ref, the hook mechanism, the stack rows, and whether branch protection is set. Leave out layers that were skipped. No `AGENTS.md`: ask whether to create it or use `CLAUDE.md`. If the project uses `.cursor/rules/`, offer to also copy the two `.mdc` files there, never only there.
@@ -103,12 +107,12 @@ Ask first. If the user declines, list these as manual steps:
 3. Each releasable prefix matches files: `git ls-files <prefix>` is not empty. A prefix that matches nothing makes the check pass everywhere, CI included.
 4. On GitHub projects, `.github/workflows/version-check.yml` exists.
 5. `node scripts/bump-version.mjs patch --dry-run` shows before and after, and `package.json` is unchanged.
-6. `.git/hooks/pre-push` exists (or the existing hook manager calls the script).
+6. If the user wanted the hook: `pre-push` in the folder `git rev-parse --git-path hooks` prints (or the hook manager) calls `scripts/pre-push-version.mjs`.
 7. With approval, run a scratch test. Commit the setup first, so the scratch branch cannot take the `package.json` merge with it. Then on a scratch branch: change a releasable file, commit, `npm run version:check` fails; `npm run version:bump -- patch`, commit, it prints `version:check ok`. Switch back and delete the scratch branch.
 8. Leave the PR and branch-protection checks to the user.
 
 ### 8. Final report
-1. Files created or skipped, and the `package.json` changes.
+1. Files created or skipped, the `package.json` changes, and whether the hook is installed.
 2. Every customization made in step 3.
 3. All `TODO: confirm` items and the manual GitHub steps left.
 4. Bypasses: `SKIP_VERSION_CHECK=1 git push`, `git push --no-verify`, label `no-version-bump`.

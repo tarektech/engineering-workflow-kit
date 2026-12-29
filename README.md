@@ -187,7 +187,7 @@ The `setup-version-bump` skill makes a Node project follow one rule: if a branch
 
 | Layer | What it does | Bypass |
 |---|---|---|
-| pre-push hook | Fetches the base branch and runs the check. Local feedback only | `SKIP_VERSION_CHECK=1 git push` or `git push --no-verify` |
+| pre-push hook (optional) | Fetches the base branch and runs the check. Local feedback only | `SKIP_VERSION_CHECK=1 git push` or `git push --no-verify` |
 | CI (`.github/workflows/version-check.yml`) | Runs the check on pull requests against their base branch | PR label `no-version-bump` |
 | Branch protection (GitHub settings) | Requires `version-check` to pass. This is the real enforcement | none |
 
@@ -195,7 +195,7 @@ The `setup-version-bump` skill makes a Node project follow one rule: if a branch
 
 With the skill installed (see [Install](#install)), open a Node project and say "set up version bump enforcement".
 
-The agent detects your base branch, releasable folders, package manager and existing git hooks, copies the scripts, and asks before it changes `package.json`, installs `simple-git-hooks` or touches GitHub.
+The agent detects your base branch, releasable folders, package manager and existing git hooks, copies the scripts, asks whether you want the local hook, and asks before it changes `package.json` or touches GitHub. The hook needs no dependency, and existing hooks are never replaced or deleted.
 
 To copy the files without the agent, run `bash skills/setup-version-bump/scripts/install.sh /path/to/project`, then merge the `package.json` block and customize the base ref and releasable paths by hand, as [`SKILL.md`](skills/setup-version-bump/SKILL.md) describes.
 
