@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - README: the installs badges and their skills.sh links point at `tarektech/ai-workflow-kit` again, where skills.sh keeps the install counts. Under the new name they showed "not found".
 
+### Security
+- `setup-version-bump`: fixed command injection through `VERSION_BASE_REF` in `version:check`, `version:show`, `version:bump` and the pre-push hook. The scripts run git without a shell and reject refs that git could read as an option, URL or refspec.
+  - **Already set up? Update your copies**: the copier never overwrites. Replace `classify-release.mjs`, `check-version-bump.mjs`, `version-show.mjs`, `bump-version.mjs` and `pre-push-version.mjs` in `scripts/` together, then re-apply your customizations (base ref, releasable paths, stack rules).
+  - Behavior change: an invalid ref now exits 1 locally instead of skipping, also with `SKIP_VERSION_CHECK=1`. A valid but missing ref still skips locally and fails in CI. Ref names with characters outside `A-Z a-z 0-9 _ . / @ + # ~ ^ -` are now rejected.
+
 ## [0.1.1] - 2026-12-16
 
 ### Added

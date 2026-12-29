@@ -58,7 +58,7 @@ Read its output. For skipped files, propose a diff and wait for approval.
 
 ### 3. Customize
 The scripts ship with the defaults of the project they came from. Change:
-- Base ref: the `VERSION_BASE_REF` default (`origin/dev`) in `check-version-bump.mjs`, `bump-version.mjs`, `version-show.mjs` and `pre-push-version.mjs`.
+- Base ref: the fallback in `readBaseRef("origin/dev")`, used when `VERSION_BASE_REF` is unset, in `check-version-bump.mjs`, `bump-version.mjs`, `version-show.mjs` and `pre-push-version.mjs`. The scripts reject a ref with characters outside `A-Z a-z 0-9 _ . / @ + # ~ ^ -`.
 - PR branches: `on.pull_request.branches` in `version-check.yml`.
 - Releasable paths: `RELEASABLE_PREFIXES` in both `check-version-bump.mjs` (the gate) and `classify-release.mjs` (the suggestion). Replace `src/`, `convex/`, `public/` with the project's paths. Remove `scripts/run-convex.mjs` and `scripts/with-extra-ca.mjs`.
 - Stack heuristics in `classifyRelease()`: keep, adapt or delete the Next.js route, Convex and Clerk/OAuth/MCP blocks. Keep the commit-subject and deleted-files rules.
@@ -99,7 +99,7 @@ Ask first. If the user declines, list these as manual steps:
 
 ### 7. Verify
 1. `node scripts/check-version-bump.mjs` must not print `skip (`. If it does, the base ref is wrong and the local check is silently off: fix it first. `npm run version:show` must also print a real base version.
-2. `grep -n '?? "origin/dev"' scripts/*.mjs` finds nothing, unless `origin/dev` is the chosen base.
+2. `grep -n 'readBaseRef("origin/dev")' scripts/*.mjs` finds nothing, unless `origin/dev` is the chosen base.
 3. Each releasable prefix matches files: `git ls-files <prefix>` is not empty. A prefix that matches nothing makes the check pass everywhere, CI included.
 4. On GitHub projects, `.github/workflows/version-check.yml` exists.
 5. `node scripts/bump-version.mjs patch --dry-run` shows before and after, and `package.json` is unchanged.

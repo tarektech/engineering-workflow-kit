@@ -7,12 +7,13 @@
  *   SKIP_VERSION_CHECK=1 — bypass locally (ignored in CI)
  *   CI — when set, a missing base is a failure instead of a skip
  */
-import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
   classifyRelease,
   gatherReleaseSignals,
+  git,
   printReleaseTypeNotice,
+  readBaseRef,
 } from "./classify-release.mjs";
 import {
   bumpSemver,
@@ -21,7 +22,7 @@ import {
   SEMVER_LEVELS,
 } from "./semver.mjs";
 
-const BASE_REF = process.env.VERSION_BASE_REF ?? "origin/dev";
+const BASE_REF = readBaseRef("origin/dev");
 const STRICT = process.env.VERSION_STRICT === "1";
 const IN_CI = Boolean(process.env.CI);
 
@@ -48,16 +49,9 @@ const RELEASABLE_PREFIXES = [
   "scripts/with-extra-ca.mjs",
 ];
 
-function run(cmd) {
-  return execSync(cmd, {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  }).trim();
-}
-
 function readVersionFromRef(ref) {
   try {
-    const raw = run(`git show ${ref}:package.json`);
+    const raw = git("show", `${ref}:package.json`);
     return JSON.parse(raw).version;
   } catch {
     return null;
@@ -66,7 +60,7 @@ function readVersionFromRef(ref) {
 
 function mergeBase(ref) {
   try {
-    return run(`git merge-base HEAD ${ref}`);
+    return git("merge-base", "HEAD", ref);
   } catch {
     return null;
   }
@@ -74,7 +68,7 @@ function mergeBase(ref) {
 
 function changedFilesSince(baseSha) {
   if (!baseSha) return [];
-  const out = run(`git diff --name-only ${baseSha}...HEAD`);
+  const out = git("diff", "--name-only", `${baseSha}...HEAD`);
   return out ? out.split("\n").filter(Boolean) : [];
 }
 

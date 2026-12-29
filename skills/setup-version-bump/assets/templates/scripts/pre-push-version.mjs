@@ -3,9 +3,10 @@
  * Local feedback only — CI + branch protection are the real enforcement.
  * Bypass: SKIP_VERSION_CHECK=1 git push   (or git push --no-verify)
  */
-import { execSync, spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { git, readBaseRef } from "./classify-release.mjs";
 
-const BASE_REF = process.env.VERSION_BASE_REF ?? "origin/dev";
+const BASE_REF = readBaseRef("origin/dev");
 const [remote, branch] = BASE_REF.includes("/")
   ? [
       BASE_REF.slice(0, BASE_REF.indexOf("/")),
@@ -14,7 +15,8 @@ const [remote, branch] = BASE_REF.includes("/")
   : ["origin", BASE_REF];
 
 try {
-  execSync(`git fetch --quiet ${remote} ${branch}`, {
+  if (!git("remote").split("\n").includes(remote)) throw new Error("no remote");
+  execFileSync("git", ["fetch", "--quiet", remote, branch], {
     stdio: "ignore",
     timeout: 15_000,
   });

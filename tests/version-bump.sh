@@ -177,6 +177,34 @@ rc_is 0 "hook install in CI"
 [ ! -s "$WORK/out.log" ] || { cat "$WORK/out.log" >&2; fail "hook install printed output in CI"; }
 ok "hook install is a silent no-op in CI"
 
+# VERSION_BASE_REF is untrusted: it must never reach a shell, or git as an option, URL or refspec
+T="$ROOT/skills/setup-version-bump/assets/templates/scripts"
+if grep -n 'execSync(' "$T"/*.mjs >"$WORK/out.log"; then cat "$WORK/out.log" >&2; fail "a template runs a shell"; fi
+ok "templates never run a shell"
+
+# A real "origin", so that an unchecked ref given to git fetch could run a command
+R="$WORK/r-ref"; new_repo "$R"
+git init -q --bare "$WORK/origin.git"
+(cd "$R" && git remote add origin "$WORK/origin.git" && git push -q origin main:release/1.2)
+for script in check-version-bump version-show pre-push-version "bump-version patch --dry-run"; do
+  for ref in 'main & echo x>PWNED & echo ' '--help' 'origin/--upload-pack=touch PWNED;git-upload-pack' \
+    'ext::sh -c touch% PWNED' 'main:refs/heads/PWNED' ''; do
+    # shellcheck disable=SC2086  # split the script name from its arguments
+    run_in "$R" env VERSION_BASE_REF="$ref" node scripts/${script%% *}.mjs ${script#"${script%% *}"}
+    rc_is 1 "$script with ref '$ref'"; has "Invalid VERSION_BASE_REF: \"$ref\""
+    [ -z "$(find "$WORK" -name 'PWNED*')" ] || fail "$script with ref '$ref' created PWNED"
+  done
+  ok "${script%% *} rejects hostile base refs"
+done
+
+# pre-push really fetches: move the branch on the remote, expect the tracking ref to follow
+(cd "$R" && echo "// more" >> src/a.js && git commit -q -am "fix: a" && git push -q origin feature &&
+  git --git-dir="$WORK/origin.git" update-ref refs/heads/release/1.2 refs/heads/feature)
+run_in "$R" env VERSION_BASE_REF=origin/release/1.2 node scripts/pre-push-version.mjs
+rc_is 0 "pre-push with a remote"; lacks "could not fetch"
+[ "$(git -C "$R" rev-parse origin/release/1.2)" = "$(git -C "$R" rev-parse feature)" ] || fail "pre-push did not fetch"
+ok "pre-push fetches the base branch from its remote"
+
 # SKILL.md keeps the instructions that prevent data loss and a silently disabled gate
 SK="$ROOT/skills/setup-version-bump/SKILL.md"
 skill_says() { grep -qF -- "$1" "$SK" || fail "SKILL.md lacks: $1 ($2)"; }
