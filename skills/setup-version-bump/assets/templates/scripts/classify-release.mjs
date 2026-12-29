@@ -150,19 +150,22 @@ export function classifyRelease(changedFiles, commitSubjects) {
     };
   }
 
-  for (const subject of commitSubjects) {
-    const fromCommit = levelFromCommitSubject(subject);
+  // Reasons are read by agents: give counts, never commit subjects or file paths.
+  const commitLevels = commitSubjects.map(levelFromCommitSubject);
+  const count = (wanted) => commitLevels.filter((l) => l === wanted).length;
+
+  for (const fromCommit of commitLevels) {
     if (fromCommit === "major") {
       level = "major";
-      reasons.push(`Commit message indicates breaking change: "${subject}"`);
+      reasons.push(`Breaking-change commits: ${count("major")}`);
       break;
     }
     if (fromCommit === "minor" && level !== "major") {
+      if (level !== "minor") reasons.push(`Feature commits: ${count("minor")}`);
       level = "minor";
-      reasons.push(`Commit message indicates feature: "${subject}"`);
     }
     if (fromCommit === "patch" && level === "patch" && reasons.length === 0) {
-      reasons.push(`Commit message indicates fix: "${subject}"`);
+      reasons.push(`Fix commits: ${count("patch")}`);
     }
   }
 
@@ -170,10 +173,7 @@ export function classifyRelease(changedFiles, commitSubjects) {
   if (deleted.length > 0) {
     level = "major";
     reasons.push(
-      `Deleted releasable files (${deleted.length}) — confirm breaking vs cleanup: ${deleted
-        .slice(0, 3)
-        .map((f) => f.file)
-        .join(", ")}${deleted.length > 3 ? ", …" : ""}`,
+      `Deleted releasable files: ${deleted.length} — confirm breaking vs cleanup`,
     );
   }
 
@@ -185,12 +185,7 @@ export function classifyRelease(changedFiles, commitSubjects) {
   );
   if (newRoutes.length > 0 && level !== "major") {
     level = "minor";
-    reasons.push(
-      `New route/page (${newRoutes.length}): ${newRoutes
-        .slice(0, 2)
-        .map((f) => f.file)
-        .join(", ")}${newRoutes.length > 2 ? ", …" : ""}`,
-    );
+    reasons.push(`New routes/pages: ${newRoutes.length}`);
   }
 
   const newConvex = added.filter(
@@ -198,12 +193,7 @@ export function classifyRelease(changedFiles, commitSubjects) {
   );
   if (newConvex.length > 0 && level === "patch") {
     level = "minor";
-    reasons.push(
-      `New Convex module(s): ${newConvex
-        .slice(0, 2)
-        .map((f) => f.file)
-        .join(", ")}`,
-    );
+    reasons.push(`New Convex modules: ${newConvex.length}`);
   }
 
   if (releasable.some((f) => f.file === "convex/schema.ts")) {
