@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Behavior change: an invalid ref now exits 1 locally instead of skipping, also with `SKIP_VERSION_CHECK=1`. A valid but missing ref still skips locally and fails in CI. Ref names with characters outside `A-Z a-z 0-9 _ . / @ + # ~ ^ -` are now rejected.
 - `setup-version-bump`: the pre-push hook no longer uses `simple-git-hooks`, which deleted every hook missing from its config on each `npm install`. `install-git-hooks.mjs` adds a `pre-push` hook only when there is none, never changes an existing one, and the hook lets branches without the script push. The skill asks whether you want the hook at all.
   - **Already set up? You keep the hook-deleting behavior** until you replace `scripts/install-git-hooks.mjs` (with the scripts listed above) and remove the `simple-git-hooks` block and dev dependency. If that block holds other hooks or commands, keep both and run `simple-git-hooks` from `prepare` yourself: the old script did it for you. The installed hook keeps working.
+- `setup-version-bump`: release-type reasons give counts instead of commit subjects and file paths, so text from the repo no longer reaches agents through them. The suggested level is unchanged. Already set up? Replace `scripts/classify-release.mjs` and re-apply your customizations.
 
 ## [0.1.1] - 2026-12-16
 
