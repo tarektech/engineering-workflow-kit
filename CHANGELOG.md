@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 - README: installs badge, and how to update or pin the skill.
 - `install.sh` supports several skills: `--skill` installs every skill in `skills/`, `--skill=NAME[,NAME...]` installs only those, and `--list` shows what is available. README documents picking skills with `npx skills add --skill`.
@@ -44,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - The template installer no longer joins its first `.gitignore` entry onto the last line when the existing `.gitignore` has no trailing newline.
 
-[Unreleased]: https://github.com/tarektech/engineering-workflow-kit/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/tarektech/engineering-workflow-kit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/tarektech/engineering-workflow-kit/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/tarektech/engineering-workflow-kit/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tarektech/engineering-workflow-kit/releases/tag/v0.1.0
