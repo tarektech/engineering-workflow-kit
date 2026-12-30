@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- README: added the skills.sh link and installs badge for `discoverui-resource-finder`, and moved the other two from `tarektech/ai-workflow-kit` to `tarektech/engineering-workflow-kit`, where skills.sh now keeps the counts.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

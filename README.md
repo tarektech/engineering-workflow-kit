@@ -1,7 +1,8 @@
 # engineering-workflow-kit
 
-[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-ai-workflow.svg?label=setup-ai-workflow)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-ai-workflow)
-[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-version-bump.svg?label=setup-version-bump)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-version-bump)
+[![setup-ai-workflow installs](https://shieldcn.dev/skills/installs/tarektech/engineering-workflow-kit/setup-ai-workflow.svg?label=setup-ai-workflow)](https://www.skills.sh/tarektech/engineering-workflow-kit/setup-ai-workflow)
+[![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/engineering-workflow-kit/setup-version-bump.svg?label=setup-version-bump)](https://www.skills.sh/tarektech/engineering-workflow-kit/setup-version-bump)
+[![discoverui-resource-finder installs](https://shieldcn.dev/skills/installs/tarektech/engineering-workflow-kit/discoverui-resource-finder.svg?label=discoverui-resource-finder)](https://www.skills.sh/tarektech/engineering-workflow-kit/discoverui-resource-finder)
 [![latest release](https://img.shields.io/github/v/release/tarektech/engineering-workflow-kit)](https://github.com/tarektech/engineering-workflow-kit/releases)
 
 A set of agent skills for your projects. Two set up engineering workflows, and one finds UI resources to build with. They work the same way in **Claude Code** and **Cursor**. Install them once, then ask your agent to run the one you need.
