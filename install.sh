@@ -140,3 +140,8 @@ case " $selected " in
     echo
     echo "Next: open a Node project in Claude Code or Cursor and say \"set up version bump enforcement\"." ;;
 esac
+case " $selected " in
+  *" discoverui-resource-finder "*)
+    echo
+    echo "Next: connect the DiscoverUI MCP server (https://discoverui.app/api/mcp) and ask your agent to \"find me an animated icon set for React\"." ;;
+esac

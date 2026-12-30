@@ -89,7 +89,18 @@ quiet bash "$ROOT/install.sh" --skill=setup-version-bump --skill-dir "$V"
 grep -q "set up version bump enforcement" "$WORK/out.log" || fail "no next-step hint"
 ok "setup-version-bump skill installs whole"
 
-# 8. Piped from curl: downloads the archive (served from a local tarball here)
+# 8. The DiscoverUI skill: listed, installs alone, name matches its folder
+quiet bash "$ROOT/install.sh" --list
+grep -q "discoverui-resource-finder  - " "$WORK/out.log" || fail "--list missing discoverui-resource-finder"
+D="$WORK/discoverui-skills"
+quiet bash "$ROOT/install.sh" --skill=discoverui-resource-finder --skill-dir "$D"
+[ "$(ls "$D")" = "discoverui-resource-finder" ] || fail "--skill=discoverui-resource-finder installed the wrong skills"
+grep -q "connect the DiscoverUI MCP server" "$WORK/out.log" || fail "no DiscoverUI next-step hint"
+name="$(sed -n 's/^name:[[:space:]]*//p' "$D/discoverui-resource-finder/SKILL.md" | head -n 1 | tr -d "\"'\r")"
+[ "$name" = "discoverui-resource-finder" ] || fail "skill name '$name' does not match its folder"
+ok "discoverui-resource-finder skill installs alone"
+
+# 9. Piped from curl: downloads the archive (served from a local tarball here)
 mkdir -p "$WORK/archive"
 tar -czf "$WORK/archive/kit.tar.gz" -C "$(dirname "$ROOT")" \
   --exclude .git "$(basename "$ROOT")"
@@ -101,7 +112,7 @@ if ! { [ -f "$C/AGENTS.md" ] && [ -L "$C/.claude/skills" ]; }; then fail "piped 
 [ -f "$WORK/curl-skills/setup-version-bump/assets/templates/.github/workflows/version-check.yml" ] || fail "piped skill lost .github"
 ok "piped install (project + skill)"
 
-# 9. Bad arguments fail
+# 10. Bad arguments fail
 if bash "$ROOT/install.sh" --nope >/dev/null 2>&1; then fail "unknown option accepted"; fi
 if bash "$ROOT/install.sh" --skill=nope --skill-dir "$WORK/x" >/dev/null 2>&1; then fail "unknown skill accepted"; fi
 if bash "$ROOT/install.sh" --skill= >/dev/null 2>&1; then fail "empty --skill= accepted"; fi
