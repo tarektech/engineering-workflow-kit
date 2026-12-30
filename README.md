@@ -34,11 +34,14 @@ npx skills add tarektech/engineering-workflow-kit -g --skill '*'                
 npx skills add tarektech/engineering-workflow-kit --list                         # see what is available
 ```
 
-For example, to install only the version-bump skill:
+For example, to install only the version-bump skill, or only the UI resource finder:
 
 ```bash
 npx skills add tarektech/engineering-workflow-kit -g --skill setup-version-bump
+npx skills add tarektech/engineering-workflow-kit -g --skill discoverui-resource-finder
 ```
+
+`discoverui-resource-finder` also needs the DiscoverUI MCP server: see [UI resource finder](#ui-resource-finder).
 
 ### From a clone
 
@@ -58,6 +61,7 @@ To install only some skills, name them, separated by commas. `--list` shows the 
 ./install.sh --list
 ./install.sh --skill=setup-ai-workflow
 ./install.sh --skill=setup-version-bump
+./install.sh --skill=discoverui-resource-finder
 ```
 
 ### Without cloning
@@ -68,7 +72,7 @@ The installer can download the kit by itself:
 curl -fsSL https://raw.githubusercontent.com/tarektech/engineering-workflow-kit/main/install.sh | bash -s -- --skill
 ```
 
-This installs every skill. Use `--skill=NAME[,NAME...]` to choose. To install the `setup-ai-workflow` templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.2.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
+This installs every skill. Use `--skill=NAME[,NAME...]` to choose. To install the `setup-ai-workflow` templates into the current directory instead, drop `--skill`. Set `AIWK_REF` to a tag (for example `AIWK_REF=v0.3.0`) to pin a version. As with any piped script, read [`install.sh`](install.sh) first.
 
 ### Safe to re-run
 
@@ -86,7 +90,7 @@ npx skills check
 npx skills update -g
 ```
 
-Use `-p` instead of `-g` for a skill installed into the current project. `npx skills` installs from `main`. To stay on a release instead, add a tag, for example `npx skills add tarektech/engineering-workflow-kit@v0.2.0 -g`. See [releases](https://github.com/tarektech/engineering-workflow-kit/releases) for what changed in each version.
+Use `-p` instead of `-g` for a skill installed into the current project. `npx skills` installs from `main`. To stay on a release instead, add a tag, for example `npx skills add tarektech/engineering-workflow-kit@v0.3.0 -g`. See [releases](https://github.com/tarektech/engineering-workflow-kit/releases) for what changed in each version.
 
 If you installed with `./install.sh --skill` or `curl`, the installer skips the existing skill folder, so remove the skill's folder, for example `~/.claude/skills/setup-ai-workflow` (or the folder under your `--skill-dir`), first and install again. With `--link`, `git pull` in your clone is enough.
 
@@ -221,10 +225,10 @@ Unlike the setup skills, it has no templates to copy into your project.
 
 ### Set it up
 
-Install the skill:
+Install the skill for your user (leave out `-g` for the current project only):
 
 ```bash
-npx skills add tarektech/engineering-workflow-kit --skill discoverui-resource-finder
+npx skills add tarektech/engineering-workflow-kit -g --skill discoverui-resource-finder
 ```
 
 It needs the DiscoverUI MCP server, which is public and read-only. Add one of these URLs to your agent as a Streamable HTTP server:
