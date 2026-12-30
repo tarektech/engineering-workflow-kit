@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- `discoverui-resource-finder` skill: finds, scores and recommends UI resources (component libraries, templates, icons, animations and more) from the DiscoverUI directory. Needs the DiscoverUI MCP server, `https://discoverui.app/api/mcp`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

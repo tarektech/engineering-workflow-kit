@@ -4,14 +4,15 @@
 [![setup-version-bump installs](https://shieldcn.dev/skills/installs/tarektech/ai-workflow-kit/setup-version-bump.svg?label=setup-version-bump)](https://www.skills.sh/tarektech/ai-workflow-kit/setup-version-bump)
 [![latest release](https://img.shields.io/github/v/release/tarektech/engineering-workflow-kit)](https://github.com/tarektech/engineering-workflow-kit/releases)
 
-A set of agent skills that set up engineering workflows in your projects. They work the same way in **Claude Code** and **Cursor**. Install them once, then ask your agent to run the one you need.
+A set of agent skills for your projects. Two set up engineering workflows, and one finds UI resources to build with. They work the same way in **Claude Code** and **Cursor**. Install them once, then ask your agent to run the one you need.
 
 ## Skills in this kit
 
-| Skill | What it sets up |
+| Skill | What it does |
 |---|---|
-| [`setup-ai-workflow`](#ai-assisted-workflow) | The four-stage AI workflow: `AGENTS.md`, `docs/` and the five task skills |
-| [`setup-version-bump`](#version-bump-enforcement) | Semver bump enforcement for Node projects |
+| [`setup-ai-workflow`](#ai-assisted-workflow) | Sets up the four-stage AI workflow: `AGENTS.md`, `docs/` and the five task skills |
+| [`setup-version-bump`](#version-bump-enforcement) | Sets up semver bump enforcement for Node projects |
+| [`discoverui-resource-finder`](#ui-resource-finder) | Finds UI libraries, templates, icons and more in the DiscoverUI directory. Needs the DiscoverUI MCP server |
 
 ## Install
 
@@ -212,6 +213,41 @@ npm run version:check                          # the same check CI runs
 
 Needs Node.js 18 or later and `package.json` at the repository root.
 
+## UI resource finder
+
+The `discoverui-resource-finder` skill helps your agent choose UI resources: component libraries, templates, blocks, icons, fonts, animations and design inspiration. It searches [DiscoverUI](https://discoverui.app), a curated directory of UI resource sites, scores the best matches for your stack and taste, and recommends a top pick. When you go on to build, it finds that site's agent guide and checks the license first.
+
+Unlike the setup skills, it has no templates to copy into your project.
+
+### Set it up
+
+Install the skill:
+
+```bash
+npx skills add tarektech/engineering-workflow-kit --skill discoverui-resource-finder
+```
+
+It needs the DiscoverUI MCP server, which is public and read-only. Add one of these URLs to your agent as a Streamable HTTP server:
+
+| URL | Use it for |
+|---|---|
+| `https://discoverui.app/api/mcp` | Claude Code, Cursor and other local tools. No login needed, lowest rate limit |
+| `https://discoverui.app/api/mcp/oauth` | Hosted apps such as claude.ai and ChatGPT. Asks you to log in |
+
+In Claude Code, for example:
+
+```bash
+claude mcp add --transport http discoverui https://discoverui.app/api/mcp
+```
+
+If the server is not connected, the skill shows the URL and asks before adding it. Without it, suggestions are labelled as general knowledge.
+
+### Daily use
+
+Ask for what you need:
+
+> find me an animated icon set for React
+
 ## Compatibility
 
 | Tool | How it picks up the workflow |
@@ -220,7 +256,7 @@ Needs Node.js 18 or later and `package.json` at the repository root.
 | Cursor 2.4+ | `AGENTS.md`; skills via `.agents/skills` or `.claude/skills`, with the command table as fallback |
 | Other agents that read `AGENTS.md` | Rules from `AGENTS.md`; skills via the command table |
 
-The installer needs `bash`. Installing without a clone also needs `curl` and `tar`. It runs on Linux, macOS (including the default bash 3.2) and Git Bash on Windows. Installing with `npx skills add` needs Node.js instead; the skill still runs its bundled `scripts/install.sh` with `bash`. `setup-version-bump` needs Node.js 18 or later in the project it sets up.
+The installer needs `bash`. Installing without a clone also needs `curl` and `tar`. It runs on Linux, macOS (including the default bash 3.2) and Git Bash on Windows. Installing with `npx skills add` needs Node.js instead; the two setup skills still run their bundled `scripts/install.sh` with `bash`. `discoverui-resource-finder` has no script and needs only the DiscoverUI MCP server. `setup-version-bump` needs Node.js 18 or later in the project it sets up.
 
 ## Repository layout
 
@@ -236,6 +272,8 @@ skills/setup-version-bump/
   scripts/install.sh               copies the scripts and workflow into a Node project
   assets/templates/                scripts/*.mjs and .github/workflows/version-check.yml
   assets/rules/                    agent rules, merged into AGENTS.md by the skill
+skills/discoverui-resource-finder/
+  SKILL.md                         the UI resource finder skill (no scripts or templates)
 tests/smoke.sh                     end-to-end installer tests
 tests/version-bump.sh              copier and version-bump script tests
 ```
